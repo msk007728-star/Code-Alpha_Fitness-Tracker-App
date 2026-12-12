@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StrideLog — Personal Fitness Tracker</title>
+    <meta
+      name="description"
+      content="Personal fitness tracker for logging daily physical activities, workouts, water intake, and personal fitness goals."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Mobile Drawer Backdrop -->
+      <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+      <!-- Sidebar Navigation -->
+      <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-brand">
+          <button type="button" class="brand-btn" data-view="dashboard">StrideLog</button>
+          <button type="button" id="close-menu-btn" class="icon-btn mobile-only" aria-label="Close menu">
+            ✕
+          </button>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-link is-active" data-view="dashboard">Dashboard</button>
+          <button type="button" class="nav-link" data-view="activities">Activity Tracker</button>
+          <button type="button" class="nav-link" data-view="workouts">Workout Tracker</button>
+          <button type="button" class="nav-link" data-view="water">Water Intake</button>
+          <button type="button" class="nav-link" data-view="goals">Daily Goals</button>
+          <button type="button" class="nav-link" data-view="reports">Progress Reports</button>
+          <button type="button" class="nav-link" data-view="profile">User Profile</button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button type="button" class="profile-chip" data-view="profile">
+            <span id="sidebar-initials" class="avatar-box">AM</span>
+            <span class="profile-chip-text">
+              <strong id="sidebar-name">Alex Morgan</strong>
+              <small id="sidebar-focus">General Fitness</small>
+            </span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="main-column">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" id="open-menu-btn" class="icon-btn mobile-only" aria-label="Open menu">
+              ☰
+            </button>
+            <div class="breadcrumb">
+              <span class="breadcrumb-root">StrideLog</span>
+              <span class="breadcrumb-sep" aria-hidden="true">/</span>
+              <h1 id="topbar-title" class="topbar-title">Dashboard</h1>
+            </div>
+          </div>
+          <button type="button" id="topbar-cta" class="btn btn-primary" data-view="activities">
+            + Log Activity
+          </button>
+        </header>
+
+        <main class="viewport">
+          <!-- VIEW: DASHBOARD -->
+          <section id="view-dashboard" class="view-section is-active">
+            <div class="card hero-card">
+              <div class="hero-content">
+                <div>
+                  <p id="dash-date-line" class="meta-text"></p>
+                  <h2 id="dash-welcome" class="section-heading">Welcome back</h2>
+                  <p id="dash-subtitle" class="body-muted"></p>
+                </div>
+                <div class="hero-actions">
+                  <button type="button" class="btn btn-primary" data-view="activities">+ Log Activity</button>
+                  <button type="button" class="btn btn-secondary" data-view="workouts">Add Workout</button>
+                </div>
+              </div>
+              <div id="dash-goal-banner" class="banner-success" hidden></div>
+            </div>
+
+            <div class="kpi-grid">
+              <article class="card kpi-card">
+                <div class="kpi-top">
+                  <span class="meta-text">Active Minutes Today</span>
+                </div>
+                <p class="kpi-value"><span id="kpi-active-mins">0</span> <small>min</small></p>
+                <div class="progress-meta">
+                  <span id="kpi-active-goal">Goal: 60 min</span>
+                  <strong id="kpi-active-pct">0%</strong>
+                </div>
+                <div class="progress-track"><div id="kpi-active-bar" class="progress-fill fill-teal"></div></div>
+              </article>
+
+              <article class="card kpi-card">
+                <div class="kpi-top">
+                  <span class="meta-text">Workout Duration</span>
+                </div>
+                <p class="kpi-value"><span id="kpi-workout-mins">0</span> <small>min</small></p>
+                <div class="progress-meta">
+                  <span id="kpi-workout-meta">0 sessions · Goal 30 min</span>
+                  <strong id="kpi-workout-pct">0%</strong>
+                </div>
+                <div class="progress-track"><div id="kpi-workout-bar" class="progress-fill fill-emerald"></div></div>
+              </article>
+
+              <article class="card kpi-card">
+                <div class="kpi-top">
+                  <span class="meta-text">Water Intake Today</span>
+                </div>
+                <p class="kpi-value"><span id="kpi-water-ml">0</span> <small>ml</small></p>
+                <div class="progress-meta">
+                  <span id="kpi-water-goal">Goal: 2500 ml</span>
+                  <strong id="kpi-water-pct">0%</strong>
+                </div>
+                <div class="progress-track"><div id="kpi-water-bar" class="progress-fill fill-sky"></div></div>
+                <div class="quick-water-row">
+                  <button type="button" class="btn btn-quiet btn-sm" data-quick-water="250">+250 ml</button>
+                  <button type="button" class="btn btn-quiet btn-sm" data-quick-water="500">+500 ml</button>
+                </div>
+              </article>
+
+              <article class="card kpi-card">
+                <div class="kpi-top">
+                  <span class="meta-text">Daily Sessions Goal</span>
+                </div>
+                <p class="kpi-value"><span id="kpi-sessions-count">0</span> <small id="kpi-sessions-target">/ 2</small></p>
+                <div class="progress-meta">
+                  <span>Combined sessions today</span>
+                  <strong id="kpi-sessions-pct">0%</strong>
+                </div>
+                <div class="progress-track"><div id="kpi-sessions-bar" class="progress-fill fill-amber"></div></div>
+                <button type="button" class="text-link" data-view="goals">Adjust daily goals →</button>
+              </article>
+            </div>
+
+            <div class="split-grid">
+              <article class="card split-main">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">7-Day Progress Overview</h3>
+                    <p class="meta-text">Combined daily activity and workout minutes</p>
+                  </div>
+                  <button type="button" class="text-link" data-view="reports">Full reports →</button>
+                </div>
+                <div class="chart-box">
+                  <canvas id="dash-trend-chart"></canvas>
+                </div>
+              </article>
+
+              <article class="card split-side">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Today's Summary</h3>
+                    <p id="dash-today-count" class="meta-text">0 logged items</p>
+                  </div>
+                  <button type="button" class="text-link" data-view="activities">Manage all</button>
+                </div>
+                <div id="dash-today-list" class="record-list"></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- VIEW: ACTIVITY TRACKER -->
+          <section id="view-activities" class="view-section">
+            <div class="split-grid-form">
+              <article class="card form-panel">
+                <div class="card-header">
+                  <div>
+                    <h2 id="act-form-heading" class="card-title">Record Activity</h2>
+                    <p class="meta-text">Walking, running, cycling, yoga, workout, or other movement</p>
+                  </div>
+                </div>
+                <form id="activity-form" class="stack-form" novalidate>
+                  <div id="act-form-error" class="form-error" role="alert" hidden></div>
+                  <input type="hidden" id="act-edit-id" />
+
+                  <div class="field">
+                    <label for="act-category">Activity Type</label>
+                    <select id="act-category" required>
+                      <option value="Walking">Walking</option>
+                      <option value="Running">Running</option>
+                      <option value="Cycling">Cycling</option>
+                      <option value="Yoga">Yoga</option>
+                      <option value="Workout">Workout</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="act-name">Activity Name</label>
+                    <input type="text" id="act-name" maxlength="80" placeholder="e.g. Morning Park Walk" required />
+                  </div>
+
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="act-duration">Duration (min)</label>
+                      <input type="number" id="act-duration" min="1" max="1440" value="30" required />
+                    </div>
+                    <div class="field">
+                      <label for="act-date">Date</label>
+                      <input type="date" id="act-date" required />
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="act-notes">Notes (optional)</label>
+                    <textarea id="act-notes" rows="3" maxlength="240" placeholder="Pace, route, or notes..."></textarea>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="submit" id="act-submit-btn" class="btn btn-primary btn-full">Add Activity</button>
+                    <button type="button" id="act-cancel-btn" class="btn btn-secondary" hidden>Cancel</button>
+                  </div>
+                </form>
+              </article>
+
+              <article class="card list-panel">
+                <div class="card-header wrap-header">
+                  <div>
+                    <h2 class="card-title">Activity Log</h2>
+                    <p id="act-list-meta" class="meta-text">0 records · 0 total minutes</p>
+                  </div>
+                  <input type="search" id="act-search" class="search-input" placeholder="Search activities..." aria-label="Search activities" />
+                </div>
+
+                <div id="act-filter-bar" class="segmented-bar">
+                  <button type="button" class="seg-btn is-active" data-act-filter="All">All</button>
+                  <button type="button" class="seg-btn" data-act-filter="Walking">Walking</button>
+                  <button type="button" class="seg-btn" data-act-filter="Running">Running</button>
+                  <button type="button" class="seg-btn" data-act-filter="Cycling">Cycling</button>
+                  <button type="button" class="seg-btn" data-act-filter="Yoga">Yoga</button>
+                  <button type="button" class="seg-btn" data-act-filter="Workout">Workout</button>
+                  <button type="button" class="seg-btn" data-act-filter="Other">Other</button>
+                </div>
+
+                <div id="act-list" class="record-list"></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- VIEW: WORKOUT TRACKER -->
+          <section id="view-workouts" class="view-section">
+            <div class="split-grid-form">
+              <article class="card form-panel">
+                <div class="card-header">
+                  <div>
+                    <h2 id="wrk-form-heading" class="card-title">Add Workout Session</h2>
+                    <p class="meta-text">Log training sessions, intensity, and duration</p>
+                  </div>
+                </div>
+                <form id="workout-form" class="stack-form" novalidate>
+                  <div id="wrk-form-error" class="form-error" role="alert" hidden></div>
+                  <input type="hidden" id="wrk-edit-id" />
+
+                  <div class="field">
+                    <label for="wrk-type">Workout Type</label>
+                    <select id="wrk-type">
+                      <option value="Strength Training">Strength Training</option>
+                      <option value="HIIT">HIIT</option>
+                      <option value="Cardio">Cardio</option>
+                      <option value="Core & Mobility">Core &amp; Mobility</option>
+                      <option value="Circuit">Circuit</option>
+                      <option value="Stretching">Stretching</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="wrk-title">Session Title</label>
+                    <input type="text" id="wrk-title" maxlength="80" placeholder="e.g. Upper Body Strength" required />
+                  </div>
+
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="wrk-duration">Duration (min)</label>
+                      <input type="number" id="wrk-duration" min="1" max="1440" value="35" required />
+                    </div>
+                    <div class="field">
+                      <label for="wrk-date">Date</label>
+                      <input type="date" id="wrk-date" required />
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="wrk-intensity">Intensity</label>
+                    <select id="wrk-intensity">
+                      <option value="Light">Light</option>
+                      <option value="Moderate" selected>Moderate</option>
+                      <option value="Vigorous">Vigorous</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="wrk-notes">Notes (optional)</label>
+                    <textarea id="wrk-notes" rows="3" maxlength="240" placeholder="Exercises, sets, reps..."></textarea>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="submit" id="wrk-submit-btn" class="btn btn-primary btn-full">Add Workout</button>
+                    <button type="button" id="wrk-cancel-btn" class="btn btn-secondary" hidden>Cancel</button>
+                  </div>
+                </form>
+              </article>
+
+              <article class="card list-panel">
+                <div class="card-header wrap-header">
+                  <div>
+                    <h2 class="card-title">Workout History</h2>
+                    <p id="wrk-list-meta" class="meta-text">0 sessions · 0 min total</p>
+                  </div>
+                  <select id="wrk-filter-type" class="compact-select" aria-label="Filter workouts">
+                    <option value="All">All Workout Types</option>
+                    <option value="Strength Training">Strength Training</option>
+                    <option value="HIIT">HIIT</option>
+                    <option value="Cardio">Cardio</option>
+                    <option value="Core & Mobility">Core &amp; Mobility</option>
+                    <option value="Circuit">Circuit</option>
+                    <option value="Stretching">Stretching</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div id="wrk-list" class="record-list"></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- VIEW: WATER INTAKE -->
+          <section id="view-water" class="view-section">
+            <div class="split-grid">
+              <article class="card split-main">
+                <div class="water-hero">
+                  <div>
+                    <p class="meta-text">Daily Hydration</p>
+                    <p class="water-total"><span id="water-today-total">0</span> <small id="water-today-goal">/ 2500 ml</small></p>
+                    <p id="water-remaining-text" class="body-muted"></p>
+                  </div>
+                  <div class="water-gauge-wrap">
+                    <div class="water-gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="water-gauge-box">
+                      <div id="water-gauge-fill" class="water-gauge-fill"></div>
+                    </div>
+                    <strong id="water-pct-label" class="water-pct">0%</strong>
+                  </div>
+                </div>
+
+                <div id="water-goal-banner" class="banner-sky" hidden></div>
+
+                <div class="divider-block">
+                  <p class="field-label">Quick Add Water</p>
+                  <div class="quick-grid-4">
+                    <button type="button" class="btn btn-quiet" data-quick-water="200">+200 ml</button>
+                    <button type="button" class="btn btn-quiet" data-quick-water="250">+250 ml</button>
+                    <button type="button" class="btn btn-quiet" data-quick-water="500">+500 ml</button>
+                    <button type="button" class="btn btn-quiet" data-quick-water="750">+750 ml</button>
+                  </div>
+                </div>
+
+                <form id="water-custom-form" class="divider-block stack-form" novalidate>
+                  <p class="field-label">Custom Water Entry</p>
+                  <div id="water-form-error" class="form-error" role="alert" hidden></div>
+                  <div class="inline-form-row">
+                    <input type="number" id="water-custom-amount" min="10" max="5000" value="350" placeholder="Amount (ml)" aria-label="Water amount in ml" />
+                    <input type="text" id="water-custom-note" maxlength="60" placeholder="Note (e.g. Bottle refill)" aria-label="Water note" />
+                    <button type="submit" class="btn btn-sky">Add Water</button>
+                  </div>
+                </form>
+              </article>
+
+              <article class="card split-side">
+                <form id="water-goal-form" class="goal-inline-form" novalidate>
+                  <label for="water-goal-input">Daily Water Goal (ml)</label>
+                  <div id="water-goal-error" class="form-error" role="alert" hidden></div>
+                  <div class="inline-pair">
+                    <input type="number" id="water-goal-input" min="500" max="10000" step="50" />
+                    <button type="submit" class="btn btn-secondary">Update Goal</button>
+                  </div>
+                </form>
+
+                <div class="divider-block">
+                  <div class="card-header">
+                    <h3 class="card-title">Today's Hydration Log</h3>
+                    <span id="water-log-count" class="meta-text">0 entries</span>
+                  </div>
+                  <div id="water-today-list" class="record-list"></div>
+                </div>
+              </article>
+            </div>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">7-Day Water Intake Trend</h3>
+                  <p class="meta-text">Daily hydration totals compared to your target</p>
+                </div>
+              </div>
+              <div class="chart-box-sm">
+                <canvas id="water-trend-chart"></canvas>
+              </div>
+            </article>
+          </section>
+
+          <!-- VIEW: DAILY GOALS -->
+          <section id="view-goals" class="view-section">
+            <div class="split-grid">
+              <article class="card split-main">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Daily &amp; Weekly Goal Progress</h2>
+                    <p class="meta-text">Live completion based on today's logged activities, workouts, and water</p>
+                  </div>
+                  <span id="goals-achieved-summary" class="meta-text">0 / 5 achieved</span>
+                </div>
+                <div id="goals-progress-list" class="goals-list"></div>
+              </article>
+
+              <article class="card split-side">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Configure Personal Goals</h2>
+                    <p class="meta-text">Adjust your daily targets</p>
+                  </div>
+                </div>
+                <form id="goals-form" class="stack-form" novalidate>
+                  <div id="goals-form-error" class="form-error" role="alert" hidden></div>
+
+                  <div class="field">
+                    <label for="goal-active-mins">Daily Active Minutes Goal</label>
+                    <input type="number" id="goal-active-mins" min="5" max="600" required />
+                  </div>
+
+                  <div class="field">
+                    <label for="goal-workout-mins">Daily Workout Duration Goal (min)</label>
+                    <input type="number" id="goal-workout-mins" min="5" max="480" required />
+                  </div>
+
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="goal-sessions">Daily Sessions Goal</label>
+                      <input type="number" id="goal-sessions" min="1" max="20" required />
+                    </div>
+                    <div class="field">
+                      <label for="goal-weekly-days">Weekly Active Days</label>
+                      <input type="number" id="goal-weekly-days" min="1" max="7" required />
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="goal-water-ml">Daily Water Intake Goal (ml)</label>
+                    <input type="number" id="goal-water-ml" min="500" max="10000" step="50" required />
+                  </div>
+
+                  <button type="submit" class="btn btn-primary btn-full">Save Daily Goals</button>
+                </form>
+              </article>
+            </div>
+          </section>
+
+          <!-- VIEW: PROGRESS REPORTS -->
+          <section id="view-reports" class="view-section">
+            <article class="card">
+              <div class="card-header wrap-header">
+                <div>
+                  <h2 class="card-title">Progress &amp; Activity Reports</h2>
+                  <p id="report-range-label" class="meta-text"></p>
+                </div>
+                <div class="report-controls">
+                  <div class="segmented-bar" id="report-preset-bar">
+                    <button type="button" class="seg-btn is-active" data-range="7d">7 Days</button>
+                    <button type="button" class="seg-btn" data-range="14d">14 Days</button>
+                    <button type="button" class="seg-btn" data-range="30d">30 Days</button>
+                    <button type="button" class="seg-btn" data-range="custom">Custom</button>
+                  </div>
+                  <button type="button" id="export-csv-btn" class="btn btn-secondary">Download CSV</button>
+                </div>
+              </div>
+              <div id="custom-range-row" class="custom-range-row" hidden>
+                <label>From <input type="date" id="report-start-date" /></label>
+                <label>To <input type="date" id="report-end-date" /></label>
+              </div>
+            </article>
+
+            <div class="kpi-grid">
+              <article class="card kpi-card">
+                <span class="meta-text">Total Active Time</span>
+                <p class="kpi-value"><span id="rep-total-mins">0</span> <small>min</small></p>
+                <span id="rep-avg-mins" class="meta-text">0 min daily avg</span>
+              </article>
+              <article class="card kpi-card">
+                <span class="meta-text">Total Workout Duration</span>
+                <p class="kpi-value"><span id="rep-workout-mins">0</span> <small>min</small></p>
+                <span id="rep-workout-count" class="meta-text">0 sessions</span>
+              </article>
+              <article class="card kpi-card">
+                <span class="meta-text">Active Days</span>
+                <p class="kpi-value"><span id="rep-active-days">0</span> <small id="rep-total-days">/ 7 days</small></p>
+                <span id="rep-entry-count" class="meta-text">0 total entries</span>
+              </article>
+              <article class="card kpi-card">
+                <span class="meta-text">Total Water Logged</span>
+                <p class="kpi-value"><span id="rep-total-water">0.0</span> <small>L</small></p>
+                <span id="rep-avg-water" class="meta-text">0 ml daily avg</span>
+              </article>
+            </div>
+
+            <div class="split-grid">
+              <article class="card split-main">
+                <h3 class="card-title">Daily Activity &amp; Workout Minutes</h3>
+                <p class="meta-text">Stacked daily breakdown across selected range</p>
+                <div class="chart-box">
+                  <canvas id="rep-trend-chart"></canvas>
+                </div>
+              </article>
+              <article class="card split-side">
+                <h3 class="card-title">Time by Category</h3>
+                <p class="meta-text">Minutes per movement type</p>
+                <div id="rep-category-wrap" class="chart-box">
+                  <canvas id="rep-category-chart"></canvas>
+                </div>
+              </article>
+            </div>
+
+            <article class="card">
+              <h3 class="card-title">Activity &amp; Workout History</h3>
+              <p id="rep-history-meta" class="meta-text"></p>
+              <div id="rep-history-table-wrap" class="table-wrap"></div>
+            </article>
+          </section>
+
+          <!-- VIEW: USER PROFILE -->
+          <section id="view-profile" class="view-section">
+            <div class="split-grid">
+              <article class="card split-main">
+                <div class="profile-header">
+                  <div id="prof-avatar" class="avatar-box avatar-lg">AM</div>
+                  <div>
+                    <h2 class="card-title">Profile &amp; Personal Fitness Goals</h2>
+                    <p class="meta-text">Saved locally in your browser via Local Storage</p>
+                  </div>
+                </div>
+
+                <form id="profile-form" class="stack-form" novalidate>
+                  <div id="prof-form-error" class="form-error" role="alert" hidden></div>
+
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="prof-name">Display Name</label>
+                      <input type="text" id="prof-name" maxlength="50" required />
+                    </div>
+                    <div class="field">
+                      <label for="prof-focus">Primary Fitness Focus</label>
+                      <select id="prof-focus">
+                        <option value="General Fitness">General Fitness</option>
+                        <option value="Endurance">Endurance</option>
+                        <option value="Strength & Conditioning">Strength &amp; Conditioning</option>
+                        <option value="Flexibility & Mobility">Flexibility &amp; Mobility</option>
+                        <option value="Daily Movement">Daily Movement</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="prof-act-goal">Daily Active Minutes Goal</label>
+                      <input type="number" id="prof-act-goal" min="5" max="600" required />
+                    </div>
+                    <div class="field">
+                      <label for="prof-wrk-goal">Daily Workout Duration Goal (min)</label>
+                      <input type="number" id="prof-wrk-goal" min="5" max="480" required />
+                    </div>
+                  </div>
+
+                  <div class="field-row-3">
+                    <div class="field">
+                      <label for="prof-sessions">Daily Sessions Goal</label>
+                      <input type="number" id="prof-sessions" min="1" max="20" required />
+                    </div>
+                    <div class="field">
+                      <label for="prof-water">Water Goal (ml)</label>
+                      <input type="number" id="prof-water" min="500" max="10000" step="50" required />
+                    </div>
+                    <div class="field">
+                      <label for="prof-weekly">Weekly Active Days</label>
+                      <input type="number" id="prof-weekly" min="1" max="7" required />
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary">Save Profile</button>
+                </form>
+              </article>
+
+              <article class="card split-side">
+                <h3 class="card-title">Local Storage Summary</h3>
+                <p class="meta-text">All records persist offline in your browser</p>
+
+                <dl class="summary-dl">
+                  <div>
+                    <dt>Recorded Activities</dt>
+                    <dd id="prof-stat-act">0</dd>
+                  </div>
+                  <div>
+                    <dt>Recorded Workouts</dt>
+                    <dd id="prof-stat-wrk">0</dd>
+                  </div>
+                  <div>
+                    <dt>Water Intake Logs</dt>
+                    <dd id="prof-stat-wat">0</dd>
+                  </div>
+                </dl>
+
+                <div class="divider-block stack-form">
+                  <button type="button" id="reset-sample-btn" class="btn btn-secondary btn-full">
+                    Restore 7-Day Sample Data
+                  </button>
+                  <button type="button" id="clear-data-btn" class="btn btn-danger-outline btn-full">
+                    Clear All Activity Data
+                  </button>
+                  <div id="clear-confirm-box" class="confirm-box" hidden>
+                    <p>Remove all logged activities, workouts, and water entries?</p>
+                    <div class="confirm-actions">
+                      <button type="button" id="clear-confirm-yes" class="btn btn-danger btn-sm">Yes, Clear All</button>
+                      <button type="button" id="clear-confirm-no" class="btn btn-secondary btn-sm">Cancel</button>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="disclaimer-note">
+                  Personal activity tracker notice: StrideLog is designed for everyday habit and movement logging. It is not a medical device and does not provide medical advice or diagnoses.
+                </p>
+              </article>
+            </div>
+          </section>
+        </main>
+
+        <footer class="app-footer">
+          <span>StrideLog Personal Fitness Tracker · Local browser storage</span>
+          <span>Personal activity tracker for informational logging only — not a medical device.</span>
+        </footer>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

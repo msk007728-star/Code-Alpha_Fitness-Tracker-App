@@ -1,0 +1,6 @@
+{
+  "name": "StrideLog — Personal Fitness Tracker",
+  "description": "Track daily physical activities, workouts, water intake, and personal fitness goals with interactive progress charts and local storage persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
